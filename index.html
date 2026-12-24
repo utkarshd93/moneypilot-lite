@@ -653,6 +653,31 @@ class="page">
 
 </header>
 
+    <div class="analyticsCard" id="khataCard">
+  <h3>📒 Khata</h3>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+    <button onclick="renderKhata('mahina')">Is Mahine</button>
+    <button onclick="renderKhata('pichla')">Pichla Mahina</button>
+    <button onclick="renderKhata('saal')">Is Saal</button>
+  </div>
+
+  <div id="khataSummaryBox"></div>
+  <div id="khataList" style="margin-top:12px;"></div>
+
+  <hr style="margin:16px 0;opacity:.2;">
+
+  <p><b>Opening Balance</b></p>
+  <input id="khataOpeningAmount" type="number" placeholder="Amount ₹">
+  <input id="khataOpeningDate" type="date">
+  <button onclick="khataSaveOpening()">💾 Save Opening</button>
+
+  <p style="margin-top:14px;"><b>Bank se match karo</b></p>
+  <input id="khataBankBalance" type="number" placeholder="Bank me abhi kitna hai ₹">
+  <button onclick="khataCheckMatch()">Match Check</button>
+  <div id="khataMatchResult" style="margin-top:8px;"></div>
+</div>
+
 <div class="analyticsCard">
 
 <h3>
@@ -1602,6 +1627,8 @@ MoneyPilot Lite V3
 <script src="app.js"></script>
 
 <script src="Sms-Sync.js"></script>
+
+<script src="khata.js"></script>
 
 <script src="navigation.js"></script>
 
