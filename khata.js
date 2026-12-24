@@ -103,61 +103,130 @@ function khataIsSaal(){
 
 
 /* ===== Khata screen render ===== */
+let khataCurrentPeriod = "mahina";
+
 function khataMoney(n){
   return "₹" + Number(n||0).toLocaleString("en-IN");
 }
+function khataToggle(){
+  const b = document.getElementById("khataBody");
+  const a = document.getElementById("khataArrow");
+  const open = b.style.display === "none";
+  b.style.display = open ? "block" : "none";
+  a.textContent = open ? "▲" : "▼";
+  if(open) renderKhata(khataCurrentPeriod);
+}
+function khataPeriodRange(period){
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const fmt = d => d.getFullYear()+"-"+
+    String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");
+  if(period === "pichla")
+    return { from: fmt(new Date(y,m-1,1)), to: fmt(new Date(y,m,0)) };
+  if(period === "saal")
+    return { from: y+"-01-01", to: y+"-12-31" };
+  return { from: fmt(new Date(y,m,1)), to: fmt(new Date(y,m+1,0)) };
+}
+function khataSortedRows(){
+  const o = khataGetOpening();
+  let bal = Number(o.amount||0);
+  return transactions
+    .filter(t => t.date >= o.date)
+    .slice()
+    .sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
+    .map(t => {
+      const credit = t.type === "income";
+      bal += credit ? Number(t.amount) : -Number(t.amount);
+      return { t:t, credit:credit, balance:bal };
+    });
+}
 function renderKhata(period){
+  khataCurrentPeriod = period || khataCurrentPeriod;
   const box = document.getElementById("khataSummaryBox");
   const listBox = document.getElementById("khataList");
   if(!box || typeof transactions === "undefined") return;
 
-  const s = period==="pichla" ? khataPichlaMahina()
-          : period==="saal" ? khataIsSaal()
-          : khataIsMahine();
-  const k = khataSummary();
+  document.querySelectorAll(".khataPeriodBtn").forEach(function(btn){
+    const active = btn.dataset.period === khataCurrentPeriod;
+    btn.style.background = active ? "#6d5cff" : "rgba(255,255,255,.12)";
+    btn.style.color = "#fff";
+    btn.style.border = "none";
+    btn.style.padding = "8px 14px";
+    btn.style.borderRadius = "20px";
+  });
 
+  const range = khataPeriodRange(khataCurrentPeriod);
+  const rowsAll = khataSortedRows();
+  const rows = rowsAll.filter(r =>
+    r.t.date >= range.from && r.t.date <= range.to);
+
+  let income = 0, expense = 0;
+  rows.forEach(r => {
+    if(r.credit) income += Number(r.t.amount);
+    else expense += Number(r.t.amount);
+  });
+  const saved = income - expense;
+  const savedPercent = income ? Math.round(saved/income*100) : 0;
+  const balance = rowsAll.length ? rowsAll[rowsAll.length-1].balance
+                                 : Number(khataGetOpening().amount||0);
+  document.getElementById("khataHeadBalance").textContent = khataMoney(balance);
+
+  const cell = "background:rgba(255,255,255,.08);border-radius:16px;padding:14px;";
   box.innerHTML =
-    "<p>Kamai: <b style='color:green'>"+khataMoney(s.kulKamai)+"</b></p>"+
-    "<p>Kharcha: <b style='color:red'>"+khataMoney(s.kulKharcha)+"</b></p>"+
-    "<p>Kitna Bacha: <b>"+khataMoney(s.kitnaBacha)+
-    " ("+s.bachatPercent+"%)</b></p>"+
-    "<p>Hisaab Balance: <b>"+khataMoney(k.hisaabBalance)+"</b>"+
-    " &nbsp;|&nbsp; Opening: "+khataMoney(k.opening.amount)+
-    " ("+k.opening.date+" se)</p>";
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:10px;'>"+
+      "<div style='"+cell+"'><small>💰 Income</small><br>"+
+        "<b style='color:#4ade80;font-size:20px;'>"+khataMoney(income)+"</b></div>"+
+      "<div style='"+cell+"'><small>💸 Expense</small><br>"+
+        "<b style='color:#f87171;font-size:20px;'>"+khataMoney(expense)+"</b></div>"+
+      "<div style='"+cell+"'><small>Saved</small><br>"+
+        "<b style='font-size:20px;'>"+khataMoney(saved)+"</b>"+
+        " <small>("+savedPercent+"%)</small></div>"+
+      "<div style='"+cell+"'><small>Balance</small><br>"+
+        "<b style='font-size:20px;'>"+khataMoney(balance)+"</b></div>"+
+    "</div>";
 
-  const rows = khataRows().rows.slice(-30).reverse();
-  listBox.innerHTML = rows.map(function(r){
-    return "<div style='display:flex;justify-content:space-between;"+
-      "padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)'>"+
-      "<span>"+r.t.date+"<br><small>"+(r.t.note||"")+"</small></span>"+
-      "<span style='text-align:right;color:"+(r.isCredit?"green":"red")+"'>"+
-      (r.isCredit?"+":"-")+khataMoney(r.t.amount)+
-      "<br><small style='color:inherit'>Bal "+khataMoney(r.balance)+
-      "</small></span></div>";
-  }).join("") || "<p>Abhi koi entry nahi</p>";
+  listBox.innerHTML = rows.slice().reverse().map(function(r){
+    const d = new Date(r.t.date+"T00:00:00");
+    const dateTxt = d.toLocaleDateString("en-IN",
+      {day:"numeric",month:"short",year:"numeric"});
+    return "<div style='display:flex;justify-content:space-between;gap:10px;"+
+      "padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)'>"+
+      "<span style='min-width:0;'><b style='display:block;white-space:nowrap;"+
+      "overflow:hidden;text-overflow:ellipsis;'>"+(r.t.note||r.t.category||"Entry")+"</b>"+
+      "<small style='opacity:.65;'>"+dateTxt+"</small></span>"+
+      "<span style='text-align:right;white-space:nowrap;'>"+
+      "<b style='color:"+(r.credit?"#4ade80":"#f87171")+"'>"+
+      (r.credit?"+":"−")+khataMoney(r.t.amount)+"</b><br>"+
+      "<small style='opacity:.65;'>Bal "+khataMoney(r.balance)+"</small></span></div>";
+  }).join("") || "<p>No Transactions</p>";
 
+  const o = khataGetOpening();
   const amt = document.getElementById("khataOpeningAmount");
   const dt = document.getElementById("khataOpeningDate");
-  if(amt) amt.value = k.opening.amount || "";
-  if(dt) dt.value = k.opening.date;
+  if(amt && document.activeElement!==amt) amt.value = o.amount || "";
+  if(dt && document.activeElement!==dt) dt.value = o.date;
 }
 function khataSaveOpening(){
-  const amt = document.getElementById("khataOpeningAmount").value;
-  const dt = document.getElementById("khataOpeningDate").value;
-  khataSetOpening(amt, dt);
-  renderKhata("mahina");
-  if(typeof showToast==="function") showToast("Opening balance save ho gaya");
+  khataSetOpening(
+    document.getElementById("khataOpeningAmount").value,
+    document.getElementById("khataOpeningDate").value);
+  renderKhata(khataCurrentPeriod);
+  if(typeof showToast==="function") showToast("Opening balance saved");
 }
 function khataCheckMatch(){
   const v = document.getElementById("khataBankBalance").value;
-  const r = khataManualMatch(v);
-  document.getElementById("khataMatchResult").innerHTML = r.match
-    ? "<b style='color:green'>✅ Match ho raha hai</b>"
-    : "<b style='color:red'>⚠️ "+khataMoney(Math.abs(r.farak))+
-      " ka farak hai</b><br><small>Hisaab: "+khataMoney(r.hisaabBalance)+
-      " | Bank: "+khataMoney(r.bankBalance)+"</small>";
+  const out = document.getElementById("khataMatchResult");
+  if(v === ""){ out.innerHTML = "<small>Enter bank balance first</small>"; return; }
+  const rowsAll = khataSortedRows();
+  const balance = rowsAll.length ? rowsAll[rowsAll.length-1].balance
+                                 : Number(khataGetOpening().amount||0);
+  const diff = balance - Number(v);
+  out.innerHTML = diff === 0
+    ? "<b style='color:#4ade80;'>✅ Matched</b>"
+    : "<b style='color:#f87171;'>⚠️ Difference of "+khataMoney(Math.abs(diff))+"</b>"+
+      "<br><small>Khata: "+khataMoney(balance)+" | Bank: "+khataMoney(v)+"</small>";
 }
 document.addEventListener("DOMContentLoaded", function(){
   setTimeout(function(){ renderKhata("mahina"); }, 1000);
-  setInterval(function(){ renderKhata("mahina"); }, 60000);
 });
