@@ -1,6 +1,24 @@
 /* MoneyPilot SMS Sync - Sheet se transaction lata hai */
-const SMS_SYNC_URL = "https://script.google.com/macros/s/AKfycbwz4H2bNY8ImpEBWjPzbJw2NK8Yh03GrLL4Trmo0bDgaAK2IFH4iirApofC77wCBq2Arg/exec";
-const SMS_SYNC_SECRET = "mp855secret";
+const SMS_SYNC_URL = localStorage.getItem("mp_sync_url") || "";
+const SMS_SYNC_SECRET = localStorage.getItem("mp_sync_secret") || "";
+
+function saveSyncSettings(){
+  const url = document.getElementById("syncUrlInput").value.trim();
+  const secret = document.getElementById("syncSecretInput").value.trim();
+  if(url) localStorage.setItem("mp_sync_url", url);
+  else localStorage.removeItem("mp_sync_url");
+  if(secret) localStorage.setItem("mp_sync_secret", secret);
+  else localStorage.removeItem("mp_sync_secret");
+  localStorage.removeItem(SMS_SYNC_KEY);
+  if(typeof showToast==="function") showToast("Sync saved, app reopen karo");
+}
+document.addEventListener("DOMContentLoaded", function(){
+  const u=document.getElementById("syncUrlInput");
+  const s=document.getElementById("syncSecretInput");
+  if(u) u.value = localStorage.getItem("mp_sync_url") || "";
+  if(s) s.value = localStorage.getItem("mp_sync_secret") || "";
+});
+
 const SMS_SYNC_KEY = "mp_sms_synced_keys";
 
 function smsParseAmount(msg){
@@ -81,6 +99,7 @@ function smsRemoveDuplicates(){
 async function syncSmsTransactions(){
   try{
     if(typeof transactions === "undefined") return;
+    if(!SMS_SYNC_URL) return;
     smsFixOldNotes();
     smsRemoveDuplicates();
     const res = await fetch(SMS_SYNC_URL + "?secret=" + encodeURIComponent(SMS_SYNC_SECRET));
