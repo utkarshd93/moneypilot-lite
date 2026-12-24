@@ -672,16 +672,19 @@ class="page">
     <div id="khataSummaryBox"></div>
     <div id="khataList" style="margin-top:14px;"></div>
 
-    <hr style="margin:16px 0;opacity:.2;">
-    <p><b>Opening Balance</b></p>
-    <input id="khataOpeningAmount" type="number" placeholder="Amount ₹">
-    <input id="khataOpeningDate" type="date">
-    <button onclick="khataSaveOpening()">💾 Save Opening</button>
+<hr style="margin:16px 0;opacity:.2;">
+<p><b>Opening Balance</b></p>
+<input id="khataOpeningDate" type="date">
+<input id="khataOpeningIcici" type="number" placeholder="ICICI opening ₹">
+<input id="khataOpeningIdfc" type="number" placeholder="IDFC opening ₹">
+<button onclick="khataSaveOpening()">💾 Save Opening</button>
 
-    <p style="margin-top:14px;"><b>Match with Bank</b></p>
-    <input id="khataBankBalance" type="number" placeholder="Current bank balance ₹">
-    <button onclick="khataCheckMatch()">Match Check</button>
-    <div id="khataMatchResult" style="margin-top:8px;"></div>
+<p style="margin-top:14px;"><b>Match with Bank</b></p>
+<input id="khataBankIcici" type="number" placeholder="【entity-ICICI¦canonical_name=ICICI】 me abhi kitna hai ₹">
+<input id="khataBankIdfc" type="number" placeholder="【entity-IDFC¦canonical_name=IDFC】 me abhi kitna hai ₹">
+<button onclick="khataCheckMatch()">Match Check</button>
+<div id="khataMatchResult" style="margin-top:8px;"></div>
+
   </div>
 </div>
 
