@@ -104,7 +104,7 @@ function khataIsSaal(){
 
 /* ===== Khata screen render ===== */
 let khataCurrentPeriod = "mahina";
-
+function khataGetOpening(){ return khataOpening(); }
 function khataMoney(n){
   return "₹" + Number(n||0).toLocaleString("en-IN");
 }
