@@ -964,15 +964,34 @@ class="page">
 
 </button>
 
-<div style="margin-top:16px;text-align:left;">
-  <p><b>🔗 SMS Sync</b></p>
+<div style="margin-top:16px;text-align:left;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:20px;padding:16px;box-sizing:border-box;">
+
+  <p style="margin:0 0 12px;"><b>🔗 SMS Sync</b></p>
+
   <input id="syncUrlInput" type="text" placeholder="Sheet Script URL"
-    style="width:100%;margin:6px 0;">
+    style="width:100%;box-sizing:border-box;margin:0 0 10px;
+    padding:14px 16px;border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.08);color:#fff;
+    font:inherit;font-size:14px;outline:none;">
+
   <input id="syncSecretInput" type="text" placeholder="Secret"
-    style="width:100%;margin:6px 0;">
-  <button onclick="saveSyncSettings()">💾 Save Sync</button>
-  <p><small>Apni sheet ka URL aur secret daalo.
-  Bina URL ke sync nahi hoga.</small></p>
+    style="width:100%;box-sizing:border-box;margin:0 0 12px;
+    padding:14px 16px;border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.08);color:#fff;
+    font:inherit;font-size:14px;outline:none;">
+
+  <button onclick="saveSyncSettings()"
+    style="width:100%;box-sizing:border-box;margin:0;">💾 Save Sync</button>
+
+  <p style="margin:12px 0 0;opacity:.65;">
+    <small>Apni sheet ka URL aur secret daalo.
+    Bina URL ke sync nahi hoga.</small>
+  </p>
 </div>
 
 </div>
