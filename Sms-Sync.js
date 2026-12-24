@@ -13,7 +13,10 @@ function smsLocalDate(value){
   const p = n => String(n).padStart(2,"0");
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
 }
-
+function smsUtr(msg){
+  const m = String(msg||"").match(/(?:UTR|RRN|Ref(?:erence)?(?:\s*No)?)[:\s]*(\d{12})/i);
+  return m ? m[1] : "";
+}
 function smsCleanName(s){
   s=String(s||"").replace(/\s+/g," ").trim().replace(/[.;]+$/,"");
   if(s.includes("/")){
@@ -31,8 +34,8 @@ function smsNote(msg,bank,type){
   if(!name){ x=m.match(/\b(?:to|from)\s+(?:VPA\s+)?([A-Za-z0-9 .@_-]{3,50}?)(?:\s+on\b|\.|;|$)/i); if(x) name=x[1]; }
   name=smsCleanName(name)
     .replace(/\b(LIMITE|LIMITED|LTD|PVT|PRIVATE)\b/gi,"")
-    .replace(/AMAZONIN/i,"Amazon").replace(/ZOMATO/i,"Zomato")
-    .replace(/SWIGGY/i,"Swiggy").replace(/\s+/g," ").trim();
+    .replace(/AMAZONIN/i,"【entity-Amazon¦canonical_name=Amazon】").replace(/【entity-ZOMATO¦canonical_name=Zomato】/i,"【entity-Zomato¦canonical_name=Zomato】")
+    .replace(/【entity-SWIGGY¦canonical_name=Swiggy】/i,"【entity-Swiggy¦canonical_name=Swiggy】").replace(/\s+/g," ").trim();
   if(String(bank).toLowerCase()==="foodcard") return name || "Food card";
   const b=String(bank||"bank").toUpperCase();
   return name ? b+" • "+name : b+" • "+(String(type).toLowerCase()==="credit"?"Paisa aaya":"Paisa gaya");
@@ -53,10 +56,32 @@ function smsFixOldNotes(){
     else if(typeof renderTransactions==="function") renderTransactions();
   }
 }
+/* Pehle se bane duplicate saaf karo: same UTR, ya same amount+time+note */
+function smsRemoveDuplicates(){
+  const seenSig = new Set();
+  let removed = 0;
+  for(let i = transactions.length - 1; i >= 0; i--){
+    const t = transactions[i];
+    if(!t.smsKey) continue;
+    const utr = smsUtr(t.smsKey);
+    const sig = utr ? "utr:"+utr
+      : "amt:"+t.amount+"|"+t.createdAt+"|"+String(t.note||"").toLowerCase();
+    if(seenSig.has(sig)){ transactions.splice(i,1); removed++; }
+    else seenSig.add(sig);
+  }
+  if(removed > 0){
+    if(typeof saveStorage==="function") saveStorage();
+    if(typeof refreshApp==="function") refreshApp();
+    else if(typeof renderTransactions==="function") renderTransactions();
+    if(typeof showToast==="function") showToast(removed + " duplicate hataye");
+  }
+  return removed;
+}
 async function syncSmsTransactions(){
   try{
     if(typeof transactions === "undefined") return;
     smsFixOldNotes();
+    smsRemoveDuplicates();
     const res = await fetch(SMS_SYNC_URL + "?secret=" + encodeURIComponent(SMS_SYNC_SECRET));
     const rows = await res.json();
     if(!Array.isArray(rows)) return;
@@ -66,8 +91,14 @@ async function syncSmsTransactions(){
     rows.slice(1).forEach(function(row, i){
       const date = row[0], message = row[1], type = row[2], bank = row[3];
       if(!message) return;
-      const key = String(date) + "|" + String(message);
+      const utr = smsUtr(message);
+      const key = utr ? "utr:"+utr+"|"+String(message)
+                      : String(date) + "|" + String(message);
       if(seen.includes(key)) return;
+      /* Asli check: ye UTR app me pehle se hai to skip, localStorage ho ya na ho */
+      if(utr && transactions.some(t => t.smsKey && smsUtr(t.smsKey) === utr)){
+        seen.push(key); return;
+      }
       if(transactions.some(t => t.smsKey === key)){ seen.push(key); return; }
       const amount = smsParseAmount(message);
       if(!amount) { seen.push(key); return; }
