@@ -653,6 +653,41 @@ class="page">
 
 </header>
 
+    <div class="analyticsCard" id="khataCard">
+  <div onclick="khataToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+    <h3 style="margin:0;">📒 Khata</h3>
+    <span style="display:flex;align-items:center;gap:8px;">
+      <b id="khataHeadBalance">₹0</b>
+      <span id="khataArrow">▼</span>
+    </span>
+  </div>
+
+  <div id="khataBody" style="display:none;margin-top:14px;">
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="khataPeriodBtn" data-period="mahina" onclick="renderKhata('mahina')">Current Month</button>
+      <button class="khataPeriodBtn" data-period="pichla" onclick="renderKhata('pichla')">Last Month</button>
+      <button class="khataPeriodBtn" data-period="saal" onclick="renderKhata('saal')">This Year</button>
+    </div>
+
+    <div id="khataSummaryBox"></div>
+    <div id="khataList" style="margin-top:14px;"></div>
+
+<hr style="margin:16px 0;opacity:.2;">
+<p><b>Opening Balance</b></p>
+<input id="khataOpeningDate" type="date">
+<input id="khataOpeningIcici" type="number" placeholder="ICICI opening ₹">
+<input id="khataOpeningIdfc" type="number" placeholder="IDFC opening ₹">
+<button onclick="khataSaveOpening()">💾 Save Opening</button>
+
+<p style="margin-top:14px;"><b>Match with Bank</b></p>
+<input id="khataBankIcici" type="number" placeholder="【entity-ICICI¦canonical_name=ICICI】 me abhi kitna hai ₹">
+<input id="khataBankIdfc" type="number" placeholder="【entity-IDFC¦canonical_name=IDFC】 me abhi kitna hai ₹">
+<button onclick="khataCheckMatch()">Match Check</button>
+<div id="khataMatchResult" style="margin-top:8px;"></div>
+
+  </div>
+</div>
+
 <div class="analyticsCard">
 
 <h3>
@@ -1602,6 +1637,8 @@ MoneyPilot Lite V3
 <script src="app.js"></script>
 
 <script src="Sms-Sync.js"></script>
+
+<script src="khata.js"></script>
 
 <script src="navigation.js"></script>
 
