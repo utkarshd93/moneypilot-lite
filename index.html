@@ -654,28 +654,35 @@ class="page">
 </header>
 
     <div class="analyticsCard" id="khataCard">
-  <h3>📒 Khata</h3>
-
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
-    <button onclick="renderKhata('mahina')">Is Mahine</button>
-    <button onclick="renderKhata('pichla')">Pichla Mahina</button>
-    <button onclick="renderKhata('saal')">Is Saal</button>
+  <div onclick="khataToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+    <h3 style="margin:0;">📒 Khata</h3>
+    <span style="display:flex;align-items:center;gap:8px;">
+      <b id="khataHeadBalance">₹0</b>
+      <span id="khataArrow">▼</span>
+    </span>
   </div>
 
-  <div id="khataSummaryBox"></div>
-  <div id="khataList" style="margin-top:12px;"></div>
+  <div id="khataBody" style="display:none;margin-top:14px;">
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="khataPeriodBtn" data-period="mahina" onclick="renderKhata('mahina')">Current Month</button>
+      <button class="khataPeriodBtn" data-period="pichla" onclick="renderKhata('pichla')">Last Month</button>
+      <button class="khataPeriodBtn" data-period="saal" onclick="renderKhata('saal')">This Year</button>
+    </div>
 
-  <hr style="margin:16px 0;opacity:.2;">
+    <div id="khataSummaryBox"></div>
+    <div id="khataList" style="margin-top:14px;"></div>
 
-  <p><b>Opening Balance</b></p>
-  <input id="khataOpeningAmount" type="number" placeholder="Amount ₹">
-  <input id="khataOpeningDate" type="date">
-  <button onclick="khataSaveOpening()">💾 Save Opening</button>
+    <hr style="margin:16px 0;opacity:.2;">
+    <p><b>Opening Balance</b></p>
+    <input id="khataOpeningAmount" type="number" placeholder="Amount ₹">
+    <input id="khataOpeningDate" type="date">
+    <button onclick="khataSaveOpening()">💾 Save Opening</button>
 
-  <p style="margin-top:14px;"><b>Bank se match karo</b></p>
-  <input id="khataBankBalance" type="number" placeholder="Bank me abhi kitna hai ₹">
-  <button onclick="khataCheckMatch()">Match Check</button>
-  <div id="khataMatchResult" style="margin-top:8px;"></div>
+    <p style="margin-top:14px;"><b>Match with Bank</b></p>
+    <input id="khataBankBalance" type="number" placeholder="Current bank balance ₹">
+    <button onclick="khataCheckMatch()">Match Check</button>
+    <div id="khataMatchResult" style="margin-top:8px;"></div>
+  </div>
 </div>
 
 <div class="analyticsCard">
