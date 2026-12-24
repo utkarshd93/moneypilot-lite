@@ -63,9 +63,8 @@ function smsRemoveDuplicates(){
   for(let i = transactions.length - 1; i >= 0; i--){
     const t = transactions[i];
     if(!t.smsKey) continue;
-    const utr = smsUtr(t.smsKey);
-    const sig = utr ? "utr:"+utr
-      : "amt:"+t.amount+"|"+t.createdAt+"|"+String(t.note||"").toLowerCase();
+    const sig = "amt:"+t.amount+"|"+t.date+"|"+
+      String(t.note||"").toLowerCase().replace(/\s+/g," ").trim();
     if(seenSig.has(sig)){ transactions.splice(i,1); removed++; }
     else seenSig.add(sig);
   }
