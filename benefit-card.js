@@ -8,41 +8,58 @@ const BENEFIT_VERSION = 1;
 let editingBenefitCard = null;
 
 function editBenefitBalance(category){
-
     editingBenefitCard = category;
-
     const card = getBenefitCard(category);
-
     const summary = getBenefitSummary(
         category,
         document.getElementById("monthFilter")?.value || ""
     );
 
-    document
-        .getElementById("benefitPopupTitle")
+    document.getElementById("benefitPopupTitle")
         .textContent = "💳 " + category;
 
-    document
-    .getElementById("benefitPopupBalance")
-    .textContent =
-    "₹" +
-    Number(summary?.availableBalance ?? 0)
-    .toLocaleString("en-IN");
+    document.getElementById("benefitPopupBalance")
+        .textContent = "₹" +
+        Number(summary?.availableBalance ?? 0).toLocaleString("en-IN");
 
-    document
-    .getElementById("benefitCurrentOpeningBalance")
-    .textContent =
-    "₹" + Number(card.initialBalance)
-        .toLocaleString("en-IN");
+    document.getElementById("benefitCurrentOpeningBalance")
+        .textContent = "₹" +
+        Number(card.initialBalance).toLocaleString("en-IN");
 
-document
-    .getElementById("benefitOpeningBalance")
-    .value = "";
+    // Khaane me abhi wala Available pehle se bhara milega
+    const input = document.getElementById("benefitOpeningBalance");
+    input.value = summary?.availableBalance ?? 0;
+    input.placeholder = "Jo balance hona chahiye wo likho";
 
-    document
-        .getElementById("benefitBalancePopup")
+    document.getElementById("benefitBalancePopup")
         .classList.add("show");
+}
 
+function saveBenefitOpeningBalance(){
+    if(!editingBenefitCard) return;
+
+    const input = document.getElementById("benefitOpeningBalance")
+        .value.trim();
+    if(input === ""){
+        closeBenefitPopup();
+        return;
+    }
+
+    const wanted = Number(input);   // jo Available hona chahiye
+    const card = getBenefitCard(editingBenefitCard);
+    const life = getBenefitLifetimeSummary(editingBenefitCard);
+
+    // Opening ko utna hi ghatao/badhao jitna farak hai
+    card.initialBalance =
+        Number(card.initialBalance || 0) +
+        (wanted - life.availableBalance);
+
+    saveBenefitRegistry();
+    closeBenefitPopup();
+    refreshDashboard();
+    renderBenefitTransactionSummary();
+    if(typeof renderBenefitAnalytics === "function")
+        renderBenefitAnalytics();
 }
 
 function closeBenefitPopup(){
@@ -150,6 +167,18 @@ function isBenefitCard(name){
 
     return !!getBenefitCard(name);
 
+}
+
+function isBenefitTxn(t, category){
+    if(t.category === category) return true;
+    const text = (t.note || "") + " " + (t.description || "") +
+                 " " + (t.name || "");
+    if(new RegExp(category.replace(/\s+/g, "\\s*"), "i").test(text))
+        return true;
+    // Food card ka SMS "Prepaid Card" naam se aata hai
+    if(/food\s*card/i.test(category) && /prepaid\s*card/i.test(text))
+        return true;
+    return false;
 }
 
 function registerBenefitCard(category){
