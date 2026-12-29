@@ -8,41 +8,31 @@ const BENEFIT_VERSION = 1;
 let editingBenefitCard = null;
 
 function editBenefitBalance(category){
-
     editingBenefitCard = category;
-
     const card = getBenefitCard(category);
-
     const summary = getBenefitSummary(
         category,
         document.getElementById("monthFilter")?.value || ""
     );
 
-    document
-        .getElementById("benefitPopupTitle")
+    document.getElementById("benefitPopupTitle")
         .textContent = "💳 " + category;
 
-    document
-    .getElementById("benefitPopupBalance")
-    .textContent =
-    "₹" +
-    Number(summary?.availableBalance ?? 0)
-    .toLocaleString("en-IN");
+    document.getElementById("benefitPopupBalance")
+        .textContent = "₹" +
+        Number(summary?.availableBalance ?? 0).toLocaleString("en-IN");
 
-    document
-    .getElementById("benefitCurrentOpeningBalance")
-    .textContent =
-    "₹" + Number(card.initialBalance)
-        .toLocaleString("en-IN");
+    document.getElementById("benefitCurrentOpeningBalance")
+        .textContent = "₹" +
+        Number(card.initialBalance).toLocaleString("en-IN");
 
-document
-    .getElementById("benefitOpeningBalance")
-    .value = "";
+    // Khaane me abhi wala Available pehle se bhara milega
+    const input = document.getElementById("benefitOpeningBalance");
+    input.value = card.initialBalance ?? 0;
+    input.placeholder = "Opening balance";
 
-    document
-        .getElementById("benefitBalancePopup")
+    document.getElementById("benefitBalancePopup")
         .classList.add("show");
-
 }
 
 function closeBenefitPopup(){
@@ -150,6 +140,18 @@ function isBenefitCard(name){
 
     return !!getBenefitCard(name);
 
+}
+
+function isBenefitTxn(t, category){
+    if(t.category === category) return true;
+    const text = (t.note || "") + " " + (t.description || "") +
+                 " " + (t.name || "");
+    if(new RegExp(category.replace(/\s+/g, "\\s*"), "i").test(text))
+        return true;
+    // Food card ka SMS "Prepaid Card" naam se aata hai
+    if(/food\s*card/i.test(category) && /prepaid\s*card/i.test(text))
+        return true;
+    return false;
 }
 
 function registerBenefitCard(category){
@@ -281,7 +283,7 @@ function getBenefitLifetimeSummary(category){
 
     transactions.forEach(t=>{
 
-        if(t.category !== category){
+        if(!isBenefitTxn(t, category)){
 
             return;
 
@@ -345,7 +347,7 @@ function getBenefitBalanceTillMonth(category, month){
 
     transactions.forEach(t=>{
 
-        if(t.category !== category){
+        if(!isBenefitTxn(t, category)){
 
             return;
 
@@ -447,7 +449,7 @@ function getBenefitRunningBalance(category, transactionId){
 
     for(const txn of list){
 
-        if(txn.category !== category){
+        if(!isBenefitTxn(txn, category)){
 
             continue;
 
@@ -759,12 +761,8 @@ function renderBenefitAnalyticsContent(category){
     const card =
         getBenefitCard(category);
 
-    const txnList =
-        transactions.filter(t=>
-
-            t.category===category
-
-        );
+        const txnList =
+        transactions.filter(t => isBenefitTxn(t, category));
 
     const totalTransactions =
         txnList.length;
