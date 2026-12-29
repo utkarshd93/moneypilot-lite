@@ -788,12 +788,8 @@ function renderBenefitAnalyticsContent(category){
     const card =
         getBenefitCard(category);
 
-    const txnList =
-        transactions.filter(t=>
-
-            t.category===category
-
-        );
+        const txnList =
+        transactions.filter(t => isBenefitTxn(t, category));
 
     const totalTransactions =
         txnList.length;
