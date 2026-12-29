@@ -310,7 +310,7 @@ function getBenefitLifetimeSummary(category){
 
     transactions.forEach(t=>{
 
-        if(t.category !== category){
+        if(!isBenefitTxn(t, category)){
 
             return;
 
@@ -374,7 +374,7 @@ function getBenefitBalanceTillMonth(category, month){
 
     transactions.forEach(t=>{
 
-        if(t.category !== category){
+        if(!isBenefitTxn(t, category)){
 
             return;
 
@@ -476,7 +476,7 @@ function getBenefitRunningBalance(category, transactionId){
 
     for(const txn of list){
 
-        if(txn.category !== category){
+        if(!isBenefitTxn(txn, category)){
 
             continue;
 
