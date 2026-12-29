@@ -28,38 +28,11 @@ function editBenefitBalance(category){
 
     // Khaane me abhi wala Available pehle se bhara milega
     const input = document.getElementById("benefitOpeningBalance");
-    input.value = summary?.availableBalance ?? 0;
-    input.placeholder = "Jo balance hona chahiye wo likho";
+    input.value = card.initialBalance ?? 0;
+    input.placeholder = "Opening balance";
 
     document.getElementById("benefitBalancePopup")
         .classList.add("show");
-}
-
-function saveBenefitOpeningBalance(){
-    if(!editingBenefitCard) return;
-
-    const input = document.getElementById("benefitOpeningBalance")
-        .value.trim();
-    if(input === ""){
-        closeBenefitPopup();
-        return;
-    }
-
-    const wanted = Number(input);   // jo Available hona chahiye
-    const card = getBenefitCard(editingBenefitCard);
-    const life = getBenefitLifetimeSummary(editingBenefitCard);
-
-    // Opening ko utna hi ghatao/badhao jitna farak hai
-    card.initialBalance =
-        Number(card.initialBalance || 0) +
-        (wanted - life.availableBalance);
-
-    saveBenefitRegistry();
-    closeBenefitPopup();
-    refreshDashboard();
-    renderBenefitTransactionSummary();
-    if(typeof renderBenefitAnalytics === "function")
-        renderBenefitAnalytics();
 }
 
 function closeBenefitPopup(){
