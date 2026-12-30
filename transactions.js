@@ -935,7 +935,25 @@ function editTransaction(id){
     document.getElementById("type").value =
     transaction.type;
 
-    document.getElementById("category").value =
+    refreshCategoryDropdown();
+
+    const categorySelect =
+    document.getElementById("category");
+
+    if(transaction.category &&
+       ![...categorySelect.options]
+       .some(o=>o.value===transaction.category)){
+
+        const option =
+        document.createElement("option");
+
+        option.value = transaction.category;
+        option.textContent = transaction.category;
+        categorySelect.appendChild(option);
+
+    }
+
+    categorySelect.value =
     transaction.category;
 
     document.getElementById("note").value =
