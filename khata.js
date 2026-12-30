@@ -240,8 +240,8 @@ function renderKhata(period){
 
     const cell="background:rgba(255,255,255,.08);border-radius:16px;"+
     "padding:14px;min-width:0;box-sizing:border-box;overflow:hidden;";
-  const amt="display:block;font-size:clamp(15px,4.6vw,20px);"+
-    "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+  const amt="display:block;font-size:clamp(13px,4.1vw,19px);"+
+    "letter-spacing:-.5px;white-space:nowrap;";
   box.innerHTML=
     "<div style='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;'>"+
       "<div style='"+cell+"'><small>💰 Income</small>"+
@@ -250,10 +250,9 @@ function renderKhata(period){
         "<b style='"+amt+"color:#f87171;'>"+khataMoney(expense)+"</b></div>"+
       "<div style='"+cell+"'><small>📈 Investment</small>"+
         "<b style='"+amt+"color:#60a5fa;'>"+khataMoney(investment)+"</b></div>"+
-      "<div style='"+cell+"'><small>💵 Saved</small>"+
-        "<b style='"+amt+"'>"+khataMoney(saved)+
-        " <small style='font-size:12px;opacity:.7;'>("+savedPercent+"%)</small></b></div>"+
-      "<div style='"+cell+"'><small>🏦 "+A+" Balance</small>"+
+            "<div style='"+cell+"'><small>💵 Saved ("+savedPercent+"%)</small>"+
+        "<b style='"+amt+"'>"+khataMoney(saved)+"</b></div>"+
+    "<div style='"+cell+"'><small>🏦 "+A+" Balance</small>"+
         "<b style='"+amt+"'>"+khataMoney(sorted.balances[A])+"</b></div>"+
       "<div style='"+cell+"'><small>🏦 "+B+" Balance</small>"+
         "<b style='"+amt+"'>"+khataMoney(sorted.balances[B])+"</b></div>"+
