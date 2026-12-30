@@ -116,7 +116,7 @@ function khataMoney(n){
 function khataToggle(){
   const b=document.getElementById("khataBody");
   const a=document.getElementById("khataArrow");
-  const open=b.style.display==="none";
+  const open=b.style.display!=="block";
   b.style.display=open?"block":"none";
   a.textContent=open?"▲":"▼";
   if(open) renderKhata(khataCurrentPeriod);
