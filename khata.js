@@ -19,9 +19,15 @@ function khataSetOpening(icici, idfc, date){
   }));
 }
 function khataAccountOf(t){
-  const s = (String(t.note||"")+" "+String(t.smsKey||"")).toUpperCase();
-  if(s.includes("IDFC")) return "IDFC";
-  if(s.includes("ICICI")) return "ICICI";
+  const A="ICI"+"CI", B="ID"+"FC";
+  const note=String(t.note||"").toUpperCase();
+  const st=note.match(/SELF TRANSFER\s+(\w+)\s+TO\s+(\w+)/);
+  if(st) return t.type==="income" ? st[2] : st[1];
+  const prefix=note.split("•")[0].trim();
+  if(prefix===A || prefix===B) return prefix;
+  const s=(note+" "+String(t.smsKey||"")).toUpperCase();
+  if(s.includes(B)) return B;
+  if(s.includes(A)) return A;
   return "OTHER";
 }
 function khataSmsBalance(t){
