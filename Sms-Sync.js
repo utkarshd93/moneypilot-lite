@@ -81,9 +81,10 @@ function smsRemoveDuplicates(){
   for(let i = transactions.length - 1; i >= 0; i--){
     const t = transactions[i];
     if(!t.smsKey) continue;
-    const digits = String(t.smsKey).match(/\d{12}/g) || [];
+        const digits = String(t.smsKey).match(/\d{12}/g) || [];
     const sig = digits.length
-      ? "utr:"+digits[digits.length-1]
+      ? "utr:"+digits[digits.length-1]+"|"+t.type+"|"+
+        String(t.note||"").split("•")[0].trim().toLowerCase()
       : "amt:"+t.amount+"|"+t.createdAt+"|"+String(t.note||"").toLowerCase();
     if(seenSig.has(sig)){ transactions.splice(i,1); removed++; }
     else seenSig.add(sig);
@@ -116,7 +117,12 @@ async function syncSmsTransactions(){
                       : String(date) + "|" + String(message);
       if(seen.includes(key)) return;
       /* Asli check: ye UTR app me pehle se hai to skip, localStorage ho ya na ho */
-      if(utr && transactions.some(t => t.smsKey && smsUtr(t.smsKey) === utr)){
+      const isCreditRow = String(type).toLowerCase() === "credit";
+      if(utr && transactions.some(t => t.smsKey &&
+          smsUtr(t.smsKey) === utr &&
+          (t.type === "income") === isCreditRow &&
+          String(t.note||"").toUpperCase()
+            .indexOf(String(bank||"").toUpperCase()) === 0)){
         seen.push(key); return;
       }
       if(transactions.some(t => t.smsKey === key)){ seen.push(key); return; }
