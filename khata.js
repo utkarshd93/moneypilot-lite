@@ -224,7 +224,11 @@ function renderKhata(period){
       /* apne hi dusre account me gaya, kamai-kharcha nahi */
     }
     else if(r.credit) income+=Number(r.t.amount);
-    else if(cat.includes("invest"))
+         else if(r.t.type==="investment" ||
+            cat.includes("mutual") ||
+            cat.includes("stock") ||
+            cat.includes("sip") ||
+            cat.includes("invest"))
       investment+=Number(r.t.amount);
     else expense+=Number(r.t.amount);
   });
@@ -234,24 +238,25 @@ function renderKhata(period){
   const totalBal=sorted.balances.ICICI+sorted.balances.IDFC;
   document.getElementById("khataHeadBalance").textContent=khataMoney(totalBal);
 
-  const cell="background:rgba(255,255,255,.08);border-radius:16px;padding:14px;";
+    const cell="background:rgba(255,255,255,.08);border-radius:16px;"+
+    "padding:14px;min-width:0;box-sizing:border-box;overflow:hidden;";
+  const amt="display:block;font-size:clamp(15px,4.6vw,20px);"+
+    "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
   box.innerHTML=
-    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:10px;'>"+
-      "<div style='"+cell+"'><small>💰 Income</small><br>"+
-        "<b style='color:#4ade80;font-size:20px;'>"+khataMoney(income)+"</b></div>"+
-            "<div style='"+cell+"'><small>💸 Expense</small><br>"+
-        "<b style='color:#f87171;font-size:20px;'>"+khataMoney(expense)+"</b>"+
-        (investment?"<br><small style='opacity:.7;'>📈 Investment "+
-          khataMoney(investment)+"</small>":"")+"</div>"+
-      "<div style='"+cell+"'><small>Saved</small><br>"+
-        "<b style='font-size:20px;'>"+khataMoney(saved)+"</b>"+
-        " <small>("+savedPercent+"%)</small></div>"+
-      "<div style='"+cell+"'><small>Total Balance</small><br>"+
-        "<b style='font-size:20px;'>"+khataMoney(totalBal)+"</b></div>"+
-      "<div style='"+cell+"'><small>🏦 ICICI Balance</small><br>"+
-        "<b style='font-size:18px;'>"+khataMoney(sorted.balances.ICICI)+"</b></div>"+
-      "<div style='"+cell+"'><small>🏦 IDFC Balance</small><br>"+
-        "<b style='font-size:18px;'>"+khataMoney(sorted.balances.IDFC)+"</b></div>"+
+    "<div style='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;'>"+
+      "<div style='"+cell+"'><small>💰 Income</small>"+
+        "<b style='"+amt+"color:#4ade80;'>"+khataMoney(income)+"</b></div>"+
+      "<div style='"+cell+"'><small>💸 Expense</small>"+
+        "<b style='"+amt+"color:#f87171;'>"+khataMoney(expense)+"</b></div>"+
+      "<div style='"+cell+"'><small>📈 Investment</small>"+
+        "<b style='"+amt+"color:#60a5fa;'>"+khataMoney(investment)+"</b></div>"+
+      "<div style='"+cell+"'><small>💵 Saved</small>"+
+        "<b style='"+amt+"'>"+khataMoney(saved)+
+        " <small style='font-size:12px;opacity:.7;'>("+savedPercent+"%)</small></b></div>"+
+      "<div style='"+cell+"'><small>🏦 "+A+" Balance</small>"+
+        "<b style='"+amt+"'>"+khataMoney(sorted.balances[A])+"</b></div>"+
+      "<div style='"+cell+"'><small>🏦 "+B+" Balance</small>"+
+        "<b style='"+amt+"'>"+khataMoney(sorted.balances[B])+"</b></div>"+
     "</div>";
 
   listBox.innerHTML=rows.slice().reverse().map(function(r){
