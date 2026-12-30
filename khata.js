@@ -4,18 +4,19 @@ const KHATA_OPENING_KEY = "mp_opening_balance";
 function khataOpening(){
   try{
     const o = JSON.parse(localStorage.getItem(KHATA_OPENING_KEY) || "{}");
-    if(o.icici !== undefined || o.idfc !== undefined)
-      return { date:o.date||"2000-01-01",
+        if(o.icici !== undefined || o.idfc !== undefined)
+      return { date:o.date||"2000-01-01", setAt:o.setAt||null,
                icici:Number(o.icici)||0, idfc:Number(o.idfc)||0 };
     /* purana single opening ICICI maan lo */
     return { date:o.date||"2000-01-01",
              icici:Number(o.amount)||0, idfc:0 };
   }catch(e){ return { date:"2000-01-01", icici:0, idfc:0 }; }
 }
-function khataSetOpening(icici, idfc, date){
+function khataSetOpening(icici, idfc, date, setAt){
   localStorage.setItem(KHATA_OPENING_KEY, JSON.stringify({
     icici:Number(icici)||0, idfc:Number(idfc)||0,
-    date:date || new Date().toISOString().substring(0,10)
+    date:date || new Date().toISOString().substring(0,10),
+    setAt:setAt || null
   }));
 }
 function khataAccountOf(t){
@@ -34,7 +35,7 @@ function khataRows(){
   const list = [...transactions]
     .filter(t => t.date >= start)
     .sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
-  let balance = khataOpening().amount;
+  let balance = khataOpening().icici + khataOpening().idfc;
   let totalCredit=0, totalDebit=0, lastBankBalance=null;
   const rows = list.map(function(t){
     const isCredit = t.type === "income";
@@ -137,8 +138,10 @@ function khataPeriodRange(period){
 function khataSortedRows(){
   const o=khataOpening();
   const bal={ICICI:o.icici, IDFC:o.idfc, OTHER:0};
-  const rows=transactions
-    .filter(t=>t.date>=o.date).slice()
+    const rows=transactions
+    .filter(t=> o.setAt
+      ? new Date(t.createdAt||t.date) > new Date(o.setAt)
+      : t.date>=o.date).slice()
     .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
     .map(t=>{
       const credit=t.type==="income";
@@ -186,11 +189,18 @@ function renderKhata(period){
       "<div style='"+cell+"'><small>Total Balance</small><br>"+
         "<b style='font-size:20px;'>"+khataMoney(totalBal)+"</b></div>"+
       "<div style='"+cell+"'><small>🏦 ICICI Balance</small><br>"+
-        "<b style='font-size:18px;'>"+khataMoney(sorted.balances.ICICI)+"</b></div>"+
-      "<div style='"+cell+"'><small>🏦 IDFC Balance</small><br>"+
+      "<b style='font-size:18px;'>"+khataMoney(sorted.balances.ICICI)+"</b></div>"+
+     "<div style='"+cell+"'><small>🏦 IDFC Balance</small><br>"+
         "<b style='font-size:18px;'>"+khataMoney(sorted.balances.IDFC)+"</b></div>"+
-    "</div>";
-
+    "</div>"+
+    "<button onclick='khataSetOpeningFromCurrent()' "+
+    "style='width:100%;margin-top:10px;padding:12px;border:none;"+
+    "border-radius:14px;background:#6d5cff;color:#fff;font-weight:600;'>"+
+    "Set Opening = Current Balance</button>";
+    "<button onclick='khataSetOpeningFromCurrent()' "+
+    "style='width:100%;margin-top:10px;padding:12px;border:none;"+
+    "border-radius:14px;background:#6d5cff;color:#fff;font-weight:600;'>"+
+    "Set Opening = Current Balance</button>";
   listBox.innerHTML=rows.slice().reverse().map(function(r){
     const d=new Date(r.t.date+"T00:00:00");
     const dateTxt=d.toLocaleDateString("en-IN",
@@ -221,6 +231,18 @@ function khataSaveOpening(){
   renderKhata(khataCurrentPeriod);
   if(typeof showToast==="function")showToast("Opening balance saved");
 }
+
+function khataSetOpeningFromCurrent(){
+  const bal=khataSortedRows().balances;
+  const now=new Date();
+  khataSetOpening(bal.ICICI, bal.IDFC,
+    now.toISOString().substring(0,10), now.toISOString());
+  renderKhata(khataCurrentPeriod);
+  if(typeof showToast==="function")
+    showToast("Opening set: ICICI "+khataMoney(bal.ICICI)+
+              " | IDFC "+khataMoney(bal.IDFC));
+}
+
 function khataCheckMatch(){
   const out=document.getElementById("khataMatchResult");
   const bal=khataSortedRows().balances;
