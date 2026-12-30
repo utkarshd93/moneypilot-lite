@@ -209,10 +209,21 @@ function renderKhata(period){
     .map(t=>({t:t,credit:t.type==="income",
               account:khataAccountOf(t),balance:balById[t.id]}));
 
-  let income=0,expense=0;
-  rows.forEach(r=>{ if(r.credit)income+=Number(r.t.amount);
-                     else expense+=Number(r.t.amount); });
-  const saved=income-expense;
+    let income=0,expense=0,investment=0;
+  rows.forEach(r=>{
+    const cat=String(r.t.category||"").toLowerCase();
+    const note=(String(r.t.note||"")+" "+
+                String(r.t.smsKey||"")).toLowerCase();
+    if(cat.includes("transfer") || note.includes("self transfer")){
+      /* apne hi dusre account me gaya, kamai-kharcha nahi */
+    }
+    else if(r.credit) income+=Number(r.t.amount);
+    else if(cat.includes("invest"))
+      investment+=Number(r.t.amount);
+    else expense+=Number(r.t.amount);
+  });
+  const saved=income-expense-investment;
+  
   const savedPercent=income?Math.round(saved/income*100):0;
   const totalBal=sorted.balances.ICICI+sorted.balances.IDFC;
   document.getElementById("khataHeadBalance").textContent=khataMoney(totalBal);
@@ -222,8 +233,10 @@ function renderKhata(period){
     "<div style='display:grid;grid-template-columns:1fr 1fr;gap:10px;'>"+
       "<div style='"+cell+"'><small>💰 Income</small><br>"+
         "<b style='color:#4ade80;font-size:20px;'>"+khataMoney(income)+"</b></div>"+
-      "<div style='"+cell+"'><small>💸 Expense</small><br>"+
-        "<b style='color:#f87171;font-size:20px;'>"+khataMoney(expense)+"</b></div>"+
+            "<div style='"+cell+"'><small>💸 Expense</small><br>"+
+        "<b style='color:#f87171;font-size:20px;'>"+khataMoney(expense)+"</b>"+
+        (investment?"<br><small style='opacity:.7;'>📈 Investment "+
+          khataMoney(investment)+"</small>":"")+"</div>"+
       "<div style='"+cell+"'><small>Saved</small><br>"+
         "<b style='font-size:20px;'>"+khataMoney(saved)+"</b>"+
         " <small>("+savedPercent+"%)</small></div>"+
