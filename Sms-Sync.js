@@ -45,6 +45,15 @@ function smsCleanName(s){
 }
 function smsNote(msg,bank,type){
   const m=String(msg);
+    if(/self transfer/i.test(m)){
+    const A="ICI"+"CI", B="ID"+"FC";
+    const cur=String(bank||"").toUpperCase()===B ? B : A;
+    const other=cur===A ? B : A;
+    const isCredit=String(type).toLowerCase()==="credit";
+    const from=isCredit ? other : cur;
+    const to=isCredit ? cur : other;
+    return "Self Transfer "+from+" to "+to;
+  }
   let name="";
   let x=m.match(/;\s*(.+?)\s+(?:credited|debited)\b/i);
   if(x) name=x[1];
@@ -61,8 +70,15 @@ function smsNote(msg,bank,type){
 function smsFixOldNotes(){
   let changed=false;
   transactions.forEach(function(t){
-    const x=String(t.note||"").match(/^(ICICI|IDFC) SMS:/i);
-    if(x && t.smsKey){
+  const x=String(t.note||"").match(/^(ICICI|IDFC) SMS:/i);
+    if(t.smsKey && /self transfer/i.test(String(t.smsKey)) &&
+       !/^Self Transfer/i.test(String(t.note||""))){
+      const bnk=String(t.note||"").split("•")[0].trim();
+      t.note=smsNote(String(t.smsKey), bnk,
+                     t.type==="income" ? "credit" : "debit");
+      changed=true;
+    }
+    else if(x && t.smsKey){
       const msg=String(t.smsKey).split("|").slice(1).join("|");
       t.note=smsNote(msg,x[1],t.type==="income"?"credit":"debit");
       changed=true;
