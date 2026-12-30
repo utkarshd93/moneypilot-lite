@@ -19,9 +19,15 @@ function khataSetOpening(icici, idfc, date){
   }));
 }
 function khataAccountOf(t){
-  const s = (String(t.note||"")+" "+String(t.smsKey||"")).toUpperCase();
-  if(s.includes("IDFC")) return "IDFC";
-  if(s.includes("ICICI")) return "ICICI";
+  const A="ICI"+"CI", B="ID"+"FC";
+  const note=String(t.note||"").toUpperCase();
+  const st=note.match(/SELF TRANSFER\s+(\w+)\s+TO\s+(\w+)/);
+  if(st) return t.type==="income" ? st[2] : st[1];
+  const prefix=note.split("•")[0].trim();
+  if(prefix===A || prefix===B) return prefix;
+  const s=(note+" "+String(t.smsKey||"")).toUpperCase();
+  if(s.includes(B)) return B;
+  if(s.includes(A)) return A;
   return "OTHER";
 }
 function khataSmsBalance(t){
@@ -126,14 +132,33 @@ function khataToggle(){
   a.textContent=open?"▲":"▼";
   if(open) renderKhata(khataCurrentPeriod);
 }
+
+function khataSelectedMonth(){
+  const names=["selectedMonth","currentMonth","selectedMonthYear",
+               "monthFilter","activeMonth","viewMonth"];
+  for(const n of names){
+    try{
+      const v=window[n];
+      if(typeof v==="string" && /^\d{4}-\d{2}/.test(v))
+        return v.substring(0,7);
+    }catch(e){}
+  }
+  const inp=document.querySelector("input[type='month']");
+  if(inp && inp.value) return inp.value.substring(0,7);
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
 function khataPeriodRange(period){
   const now=new Date(), y=now.getFullYear(), m=now.getMonth();
   const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+
     "-"+String(d.getDate()).padStart(2,"0");
   if(period==="pichla") return {from:fmt(new Date(y,m-1,1)),to:fmt(new Date(y,m,0))};
   if(period==="saal") return {from:y+"-01-01",to:y+"-12-31"};
-  return {from:fmt(new Date(y,m,1)),to:fmt(new Date(y,m+1,0))};
+  const sm=khataSelectedMonth().split("-");
+  const sy=Number(sm[0]), smo=Number(sm[1])-1;
+  return {from:fmt(new Date(sy,smo,1)),to:fmt(new Date(sy,smo+1,0))};
 }
+
 function khataSortedRows(){
   const o=khataOpening();
   const bal={ICICI:o.icici, IDFC:o.idfc, OTHER:0};
@@ -163,32 +188,74 @@ function renderKhata(period){
 
   const range=khataPeriodRange(khataCurrentPeriod);
   const sorted=khataSortedRows();
-  const rows=sorted.rows.filter(r=>r.t.date>=range.from&&r.t.date<=range.to);
 
-  let income=0,expense=0;
-  rows.forEach(r=>{ if(r.credit)income+=Number(r.t.amount);
-                     else expense+=Number(r.t.amount); });
-  const saved=income-expense;
+  /* Balance usi month ke aakhir tak ka, aage ki entry nahi */
+  const A="ICI"+"CI", B="ID"+"FC";
+  const oo=khataOpening();
+  const endBal={}; endBal[A]=oo["ici"+"ci"]; endBal[B]=oo["id"+"fc"];
+  transactions.forEach(t=>{
+    const acc=khataAccountOf(t);
+    if(acc!==A && acc!==B) return;
+    const delta=t.type==="income"?Number(t.amount):-Number(t.amount);
+    if(range.to>=oo.date){
+      if(t.date>=oo.date && t.date<=range.to) endBal[acc]+=delta;
+    }else{
+      if(t.date>range.to && t.date<oo.date) endBal[acc]-=delta;
+    }
+  });
+  sorted.balances[A]=endBal[A];
+  sorted.balances[B]=endBal[B];
+
+  /* Income/Expense select kiye month ki saari entry se */
+  const balById={};
+  sorted.rows.forEach(r=>{ balById[r.t.id]=r.balance; });
+  const rows=transactions
+    .filter(t=>t.date>=range.from&&t.date<=range.to)
+    .slice().sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0)
+    .map(t=>({t:t,credit:t.type==="income",
+              account:khataAccountOf(t),balance:balById[t.id]}));
+
+    let income=0,expense=0,investment=0;
+  rows.forEach(r=>{
+    const cat=String(r.t.category||"").toLowerCase();
+    const note=(String(r.t.note||"")+" "+
+                String(r.t.smsKey||"")).toLowerCase();
+    if(cat.includes("transfer") || note.includes("self transfer")){
+      /* apne hi dusre account me gaya, kamai-kharcha nahi */
+    }
+    else if(r.credit) income+=Number(r.t.amount);
+         else if(r.t.type==="investment" ||
+            cat.includes("mutual") ||
+            cat.includes("stock") ||
+            cat.includes("sip") ||
+            cat.includes("invest"))
+      investment+=Number(r.t.amount);
+    else expense+=Number(r.t.amount);
+  });
+  const saved=income-expense-investment;
+  
   const savedPercent=income?Math.round(saved/income*100):0;
   const totalBal=sorted.balances.ICICI+sorted.balances.IDFC;
   document.getElementById("khataHeadBalance").textContent=khataMoney(totalBal);
 
-  const cell="background:rgba(255,255,255,.08);border-radius:16px;padding:14px;";
+    const cell="background:rgba(255,255,255,.08);border-radius:16px;"+
+    "padding:14px;min-width:0;box-sizing:border-box;overflow:hidden;";
+  const amt="display:block;font-size:clamp(13px,4.1vw,19px);"+
+    "letter-spacing:-.5px;white-space:nowrap;";
   box.innerHTML=
-    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:10px;'>"+
-      "<div style='"+cell+"'><small>💰 Income</small><br>"+
-        "<b style='color:#4ade80;font-size:20px;'>"+khataMoney(income)+"</b></div>"+
-      "<div style='"+cell+"'><small>💸 Expense</small><br>"+
-        "<b style='color:#f87171;font-size:20px;'>"+khataMoney(expense)+"</b></div>"+
-      "<div style='"+cell+"'><small>Saved</small><br>"+
-        "<b style='font-size:20px;'>"+khataMoney(saved)+"</b>"+
-        " <small>("+savedPercent+"%)</small></div>"+
-      "<div style='"+cell+"'><small>Total Balance</small><br>"+
-        "<b style='font-size:20px;'>"+khataMoney(totalBal)+"</b></div>"+
-      "<div style='"+cell+"'><small>🏦 ICICI Balance</small><br>"+
-        "<b style='font-size:18px;'>"+khataMoney(sorted.balances.ICICI)+"</b></div>"+
-      "<div style='"+cell+"'><small>🏦 IDFC Balance</small><br>"+
-        "<b style='font-size:18px;'>"+khataMoney(sorted.balances.IDFC)+"</b></div>"+
+    "<div style='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;'>"+
+      "<div style='"+cell+"'><small>💰 Income</small>"+
+        "<b style='"+amt+"color:#4ade80;'>"+khataMoney(income)+"</b></div>"+
+      "<div style='"+cell+"'><small>💸 Expense</small>"+
+        "<b style='"+amt+"color:#f87171;'>"+khataMoney(expense)+"</b></div>"+
+      "<div style='"+cell+"'><small>📈 Investment</small>"+
+        "<b style='"+amt+"color:#60a5fa;'>"+khataMoney(investment)+"</b></div>"+
+            "<div style='"+cell+"'><small>💵 Saved ("+savedPercent+"%)</small>"+
+        "<b style='"+amt+"'>"+khataMoney(saved)+"</b></div>"+
+    "<div style='"+cell+"'><small>🏦 "+A+" Balance</small>"+
+        "<b style='"+amt+"'>"+khataMoney(sorted.balances[A])+"</b></div>"+
+      "<div style='"+cell+"'><small>🏦 "+B+" Balance</small>"+
+        "<b style='"+amt+"'>"+khataMoney(sorted.balances[B])+"</b></div>"+
     "</div>";
 
   listBox.innerHTML=rows.slice().reverse().map(function(r){
