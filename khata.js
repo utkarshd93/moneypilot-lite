@@ -166,11 +166,22 @@ function renderKhata(period){
 
   const range=khataPeriodRange(khataCurrentPeriod);
   const sorted=khataSortedRows();
-  const rows=sorted.rows.filter(r=>r.t.date>=range.from&&r.t.date<=range.to);
 
+  /* Income/Expense period ki saari entry se, Opening se alag */
+  const periodTxns=transactions
+    .filter(t=>t.date>=range.from&&t.date<=range.to);
   let income=0,expense=0;
-  rows.forEach(r=>{ if(r.credit)income+=Number(r.t.amount);
-                     else expense+=Number(r.t.amount); });
+  periodTxns.forEach(t=>{ if(t.type==="income")income+=Number(t.amount);
+                          else expense+=Number(t.amount); });
+
+  /* List me bhi period ki saari entry, balance jaha hai waha */
+  const balById={};
+  sorted.rows.forEach(r=>{ balById[r.t.id]=r.balance; });
+  const rows=periodTxns.slice()
+    .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
+    .map(t=>({ t:t, credit:t.type==="income",
+               account:khataAccountOf(t),
+               balance:balById[t.id] }));
   const saved=income-expense;
   const savedPercent=income?Math.round(saved/income*100):0;
   const totalBal=sorted.balances.ICICI+sorted.balances.IDFC;
@@ -213,7 +224,10 @@ function renderKhata(period){
       "<span style='text-align:right;white-space:nowrap;'>"+
       "<b style='color:"+(r.credit?"#4ade80":"#f87171")+"'>"+
       (r.credit?"+":"−")+khataMoney(r.t.amount)+"</b><br>"+
-      "<small style='opacity:.65;'>Bal "+khataMoney(r.balance)+"</small></span></div>";
+            "<small style='opacity:.65;'>"+
+      (r.balance===undefined ? "Opening se pehle"
+                             : "Bal "+khataMoney(r.balance))+
+      "</small></span></div>";
   }).join("")||"<p>No Transactions</p>";
 
   const o=khataOpening();
