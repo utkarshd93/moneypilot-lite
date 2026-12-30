@@ -672,59 +672,70 @@ class="page">
     <div id="khataSummaryBox"></div>
     <div id="khataList" style="margin-top:14px;"></div>
 
-    <hr style="margin:16px 0;opacity:.2;">
-    <p style="margin:0 0 10px;"><b>Opening Balance</b></p>
+        <div style="margin-top:18px;background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);border-radius:20px;
+      padding:16px;box-sizing:border-box;">
+      <p style="margin:0 0 14px;"><b>⚖️ Opening Balance</b></p>
 
-    <input id="khataOpeningDate" type="date"
-      style="width:100%;box-sizing:border-box;margin:0 0 10px;
-      padding:14px 16px;border-radius:16px;
-      border:1px solid rgba(255,255,255,.14);
-      background:rgba(255,255,255,.08);color:#fff;
-      font:inherit;font-size:14px;outline:none;color-scheme:dark;">
+      <label style="display:block;margin:0 0 6px;font-size:12px;opacity:.7;">Opening Date</label>
+      <input id="khataOpeningDate" type="date"
+        style="display:block;width:100%;max-width:100%;min-width:0;
+        box-sizing:border-box;margin:0 0 12px;padding:14px 16px;
+        border-radius:16px;border:1px solid rgba(255,255,255,.14);
+        background:rgba(255,255,255,.08);color:#fff;font:inherit;
+        font-size:14px;outline:none;color-scheme:dark;
+        -webkit-appearance:none;appearance:none;text-align:left;">
 
-    <input id="khataOpeningIcici" type="number" placeholder="&#73;CICI opening amount"
-      style="width:100%;box-sizing:border-box;margin:0 0 10px;
-      padding:14px 16px;border-radius:16px;
-      border:1px solid rgba(255,255,255,.14);
-      background:rgba(255,255,255,.08);color:#fff;
-      font:inherit;font-size:14px;outline:none;">
+      <label style="display:block;margin:0 0 6px;font-size:12px;opacity:.7;">&#73;CICI Opening</label>
+      <input id="khataOpeningIcici" type="number" inputmode="decimal" placeholder="0"
+        style="display:block;width:100%;max-width:100%;min-width:0;
+        box-sizing:border-box;margin:0 0 12px;padding:14px 16px;
+        border-radius:16px;border:1px solid rgba(255,255,255,.14);
+        background:rgba(255,255,255,.08);color:#fff;font:inherit;
+        font-size:14px;outline:none;-webkit-appearance:none;appearance:none;">
 
-    <input id="khataOpeningIdfc" type="number" placeholder="&#73;DFC opening amount"
-      style="width:100%;box-sizing:border-box;margin:0 0 12px;
-      padding:14px 16px;border-radius:16px;
-      border:1px solid rgba(255,255,255,.14);
-      background:rgba(255,255,255,.08);color:#fff;
-      font:inherit;font-size:14px;outline:none;">
+      <label style="display:block;margin:0 0 6px;font-size:12px;opacity:.7;">&#73;DFC Opening</label>
+      <input id="khataOpeningIdfc" type="number" inputmode="decimal" placeholder="0"
+        style="display:block;width:100%;max-width:100%;min-width:0;
+        box-sizing:border-box;margin:0 0 14px;padding:14px 16px;
+        border-radius:16px;border:1px solid rgba(255,255,255,.14);
+        background:rgba(255,255,255,.08);color:#fff;font:inherit;
+        font-size:14px;outline:none;-webkit-appearance:none;appearance:none;">
 
-    <button onclick="khataSaveOpening()"
-      style="width:100%;box-sizing:border-box;margin:0;
-      padding:14px 16px;border-radius:16px;border:none;
-      background:#6d5cff;color:#fff;
-      font:inherit;font-size:15px;font-weight:600;">💾 Save Opening</button>
+      <button onclick="khataSaveOpening()"
+        style="width:100%;box-sizing:border-box;margin:0;padding:14px 16px;
+        border-radius:16px;border:none;background:#6d5cff;color:#fff;
+        font:inherit;font-size:15px;font-weight:600;">💾 Save Opening</button>
+    </div>
 
-    <p style="margin:18px 0 10px;"><b>Match with Bank</b></p>
+    <div style="margin-top:14px;background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);border-radius:20px;
+      padding:16px;box-sizing:border-box;">
+      <p style="margin:0 0 14px;"><b>🏦 Match with Bank</b></p>
 
-    <input id="khataBankIcici" type="number" placeholder="&#73;CICI me abhi kitna hai"
-      style="width:100%;box-sizing:border-box;margin:0 0 10px;
-      padding:14px 16px;border-radius:16px;
-      border:1px solid rgba(255,255,255,.14);
-      background:rgba(255,255,255,.08);color:#fff;
-      font:inherit;font-size:14px;outline:none;">
+      <label style="display:block;margin:0 0 6px;font-size:12px;opacity:.7;">&#73;CICI Balance in Bank</label>
+      <input id="khataBankIcici" type="number" inputmode="decimal" placeholder="0"
+        style="display:block;width:100%;max-width:100%;min-width:0;
+        box-sizing:border-box;margin:0 0 12px;padding:14px 16px;
+        border-radius:16px;border:1px solid rgba(255,255,255,.14);
+        background:rgba(255,255,255,.08);color:#fff;font:inherit;
+        font-size:14px;outline:none;-webkit-appearance:none;appearance:none;">
 
-    <input id="khataBankIdfc" type="number" placeholder="&#73;DFC me abhi kitna hai"
-      style="width:100%;box-sizing:border-box;margin:0 0 12px;
-      padding:14px 16px;border-radius:16px;
-      border:1px solid rgba(255,255,255,.14);
-      background:rgba(255,255,255,.08);color:#fff;
-      font:inherit;font-size:14px;outline:none;">
+      <label style="display:block;margin:0 0 6px;font-size:12px;opacity:.7;">&#73;DFC Balance in Bank</label>
+      <input id="khataBankIdfc" type="number" inputmode="decimal" placeholder="0"
+        style="display:block;width:100%;max-width:100%;min-width:0;
+        box-sizing:border-box;margin:0 0 14px;padding:14px 16px;
+        border-radius:16px;border:1px solid rgba(255,255,255,.14);
+        background:rgba(255,255,255,.08);color:#fff;font:inherit;
+        font-size:14px;outline:none;-webkit-appearance:none;appearance:none;">
 
-    <button onclick="khataCheckMatch()"
-      style="width:100%;box-sizing:border-box;margin:0;
-      padding:14px 16px;border-radius:16px;border:none;
-      background:#6d5cff;color:#fff;
-      font:inherit;font-size:15px;font-weight:600;">Match Check</button>
-      
-    <div id="khataMatchResult" style="margin-top:10px;"></div>
+      <button onclick="khataCheckMatch()"
+        style="width:100%;box-sizing:border-box;margin:0;padding:14px 16px;
+        border-radius:16px;border:none;background:#6d5cff;color:#fff;
+        font:inherit;font-size:15px;font-weight:600;">Match Check</button>
+
+      <div id="khataMatchResult" style="margin-top:10px;"></div>
+    </div>
 
   </div>
 </div>
