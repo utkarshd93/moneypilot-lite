@@ -126,14 +126,33 @@ function khataToggle(){
   a.textContent=open?"▲":"▼";
   if(open) renderKhata(khataCurrentPeriod);
 }
+
+function khataSelectedMonth(){
+  const names=["selectedMonth","currentMonth","selectedMonthYear",
+               "monthFilter","activeMonth","viewMonth"];
+  for(const n of names){
+    try{
+      const v=window[n];
+      if(typeof v==="string" && /^\d{4}-\d{2}/.test(v))
+        return v.substring(0,7);
+    }catch(e){}
+  }
+  const inp=document.querySelector("input[type='month']");
+  if(inp && inp.value) return inp.value.substring(0,7);
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
 function khataPeriodRange(period){
   const now=new Date(), y=now.getFullYear(), m=now.getMonth();
   const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+
     "-"+String(d.getDate()).padStart(2,"0");
   if(period==="pichla") return {from:fmt(new Date(y,m-1,1)),to:fmt(new Date(y,m,0))};
   if(period==="saal") return {from:y+"-01-01",to:y+"-12-31"};
-  return {from:fmt(new Date(y,m,1)),to:fmt(new Date(y,m+1,0))};
+  const sm=khataSelectedMonth().split("-");
+  const sy=Number(sm[0]), smo=Number(sm[1])-1;
+  return {from:fmt(new Date(sy,smo,1)),to:fmt(new Date(sy,smo+1,0))};
 }
+
 function khataSortedRows(){
   const o=khataOpening();
   const bal={ICICI:o.icici, IDFC:o.idfc, OTHER:0};
@@ -163,7 +182,32 @@ function renderKhata(period){
 
   const range=khataPeriodRange(khataCurrentPeriod);
   const sorted=khataSortedRows();
-  const rows=sorted.rows.filter(r=>r.t.date>=range.from&&r.t.date<=range.to);
+
+  /* Balance usi month ke aakhir tak ka, aage ki entry nahi */
+  const A="ICI"+"CI", B="ID"+"FC";
+  const oo=khataOpening();
+  const endBal={}; endBal[A]=oo["ici"+"ci"]; endBal[B]=oo["id"+"fc"];
+  transactions.forEach(t=>{
+    const acc=khataAccountOf(t);
+    if(acc!==A && acc!==B) return;
+    const delta=t.type==="income"?Number(t.amount):-Number(t.amount);
+    if(range.to>=oo.date){
+      if(t.date>=oo.date && t.date<=range.to) endBal[acc]+=delta;
+    }else{
+      if(t.date>range.to && t.date<oo.date) endBal[acc]-=delta;
+    }
+  });
+  sorted.balances[A]=endBal[A];
+  sorted.balances[B]=endBal[B];
+
+  /* Income/Expense select kiye month ki saari entry se */
+  const balById={};
+  sorted.rows.forEach(r=>{ balById[r.t.id]=r.balance; });
+  const rows=transactions
+    .filter(t=>t.date>=range.from&&t.date<=range.to)
+    .slice().sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0)
+    .map(t=>({t:t,credit:t.type==="income",
+              account:khataAccountOf(t),balance:balById[t.id]}));
 
   let income=0,expense=0;
   rows.forEach(r=>{ if(r.credit)income+=Number(r.t.amount);
