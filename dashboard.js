@@ -22,9 +22,15 @@ function calculateDashboard(){
     let fixed = 0;
 
     let variable = 0;
-       list.forEach(t=>{
+        list.forEach(t=>{
 
         const amount = Number(t.amount)||0;
+
+        const cat = String(t.category||"").toLowerCase();
+        const note = (String(t.note||"")+" "+
+                      String(t.smsKey||"")).toLowerCase();
+        if(cat.includes("transfer") ||
+           note.includes("self transfer")) return;
 
         switch(t.type){
 
