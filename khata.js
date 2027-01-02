@@ -21,6 +21,12 @@ function khataSetOpening(icici, idfc, date){
 function khataAccountOf(t){
   const A="ICI"+"CI", B="ID"+"FC";
   const note=String(t.note||"").toUpperCase();
+  const cat=String(t.category||"").toUpperCase();
+  if(note.startsWith("FOOD CARD") ||
+     note.includes("PREPAID CARD") ||
+     cat.includes("FOOD CARD") ||
+     cat.includes("BENEFIT")) return "FOOD";
+  
   const st=note.match(/SELF TRANSFER\s+(\w+)\s+TO\s+(\w+)/);
   if(st) return t.type==="income" ? st[2] : st[1];
   const prefix=note.split("•")[0].trim();
@@ -161,7 +167,7 @@ function khataPeriodRange(period){
 
 function khataSortedRows(){
   const o=khataOpening();
-  const bal={ICICI:o.icici, IDFC:o.idfc, OTHER:0};
+  const bal={【entity-ICICI¦canonical_name=ICICI】:o.【entity-icici¦canonical_name=ICICI】, IDFC:o.idfc, OTHER:0, FOOD:0};
   const rows=transactions
     .filter(t=>t.date>=o.date).slice()
     .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
@@ -270,7 +276,10 @@ function renderKhata(period){
       "<span style='text-align:right;white-space:nowrap;'>"+
       "<b style='color:"+(r.credit?"#4ade80":"#f87171")+"'>"+
       (r.credit?"+":"−")+khataMoney(r.t.amount)+"</b><br>"+
-      "<small style='opacity:.65;'>Bal "+khataMoney(r.balance)+"</small></span></div>";
+      (r.account==="FOOD"
+        ? "<small style='opacity:.65;'>Food Card</small>"
+        : "<small style='opacity:.65;'>Bal "+khataMoney(r.balance)+"</small>")+
+      "</span></div>";
   }).join("")||"<p>No Transactions</p>";
 
   const o=khataOpening();
